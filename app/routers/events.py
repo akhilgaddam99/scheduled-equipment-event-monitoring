@@ -1,4 +1,5 @@
 
+from asyncio import events
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -82,8 +83,8 @@ def list_events(
     ).limit(page_size).all()
 
     return {
-        "total_count": total_count,
-        "page": page,
-        "page_size": page_size,
-        "events": events
-    }
+    "events": events,
+    "total_count": total_count,
+    "page": page,
+    "page_size": page_size
+}

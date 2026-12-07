@@ -1,11 +1,11 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class EventResponse(BaseModel):
-    id: int
+    event_id: int = Field(validation_alias="id")
     machine_id: str
     cursor: int
     timestamp: datetime
@@ -16,7 +16,7 @@ class EventResponse(BaseModel):
 
 
 class EventListResponse(BaseModel):
+    events: list[EventResponse]
     total_count: int
     page: int
     page_size: int
-    events: list[EventResponse]
