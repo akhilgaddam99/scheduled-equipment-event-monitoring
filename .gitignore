@@ -1,0 +1,25 @@
+
+# Python environments
+venv/
+venv311/
+.venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables
+.env
+
+# Database files
+*.db
+*.db-journal
+
+# Docker and Celery
+celerybeat-schedule*
+
+# Logs
+*.log

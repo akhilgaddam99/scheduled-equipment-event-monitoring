@@ -1,0 +1,58 @@
+
+services:
+
+  api:
+    build: .
+    container_name: equipment-api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////data/equipment_monitoring.db
+      REDIS_URL: redis://redis:6379/0
+      SIMULATOR_BASE_URL: http://api:8000
+    volumes:
+      - equipment_data:/data
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: equipment-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  worker:
+    build: .
+    container_name: equipment-worker
+    command: celery -A app.celery_app:celery_app worker --loglevel=info
+    environment:
+      DATABASE_URL: sqlite:////data/equipment_monitoring.db
+      REDIS_URL: redis://redis:6379/0
+      SIMULATOR_BASE_URL: http://api:8000
+    volumes:
+      - equipment_data:/data
+    depends_on:
+      - redis
+      - api
+    restart: unless-stopped
+
+  beat:
+    build: .
+    container_name: equipment-beat
+    command: celery -A app.celery_app:celery_app beat --loglevel=info
+    environment:
+      DATABASE_URL: sqlite:////data/equipment_monitoring.db
+      REDIS_URL: redis://redis:6379/0
+      SIMULATOR_BASE_URL: http://api:8000
+    volumes:
+      - equipment_data:/data
+    depends_on:
+      - redis
+      - api
+    restart: unless-stopped
+
+volumes:
+  equipment_data:
